@@ -28,13 +28,12 @@ defmodule HelloAgent.MixProject do
   # them, so this list does not name them.
   defp deps do
     [
-      # A path to the checkout this example lives in, and git for the other two,
-      # which are their own repositories now. Somebody copying this example into
-      # their own app replaces all three with the version requirements the
-      # README lists.
-      {:atelier, path: "../..", override: true},
-      {:atelier_web, github: "rlchandler/atelier_web"},
-      {:atelier_sagents, github: "rlchandler/atelier_sagents"},
+      # Sibling repositories, named the way the packages name each other — see
+      # `sibling/1`. Somebody copying this example into their own app replaces
+      # all three with the version requirements the README lists.
+      sibling(:atelier),
+      sibling(:atelier_web),
+      sibling(:atelier_sagents),
       {:ecto_sql, "~> 3.10"},
       {:postgrex, ">= 0.0.0"},
       {:phoenix_pubsub, "~> 2.1"},
@@ -49,6 +48,20 @@ defmodule HelloAgent.MixProject do
       # LiveView tests parse rendered HTML with it.
       {:lazy_html, ">= 0.1.0", only: :test}
     ]
+  end
+
+  # The same variable the packages read:
+  #
+  #   ATELIER_DEPS=hex    a version requirement, as a real host would write it
+  #   ATELIER_DEPS=path   the checkouts beside this repository, for working on
+  #                       a package and the example at once
+  #   unset               git
+  defp sibling(app) do
+    case System.get_env("ATELIER_DEPS") do
+      "hex" -> {app, "~> 0.1.0-dev"}
+      "path" -> {app, path: "../../#{app}", override: true}
+      _ -> {app, github: "rlchandler/#{app}", override: true}
+    end
   end
 
   defp aliases do

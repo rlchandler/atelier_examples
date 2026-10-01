@@ -1,4 +1,5 @@
 %{
+  "atelier": {:git, "https://github.com/rlchandler/atelier.git", "6cff0aaaba8cabbfe06965b6dec2ddf36d778e18", []},
   "atelier_langchain": {:git, "https://github.com/rlchandler/atelier_langchain.git", "2d90e230ebc1dfe818695c1144a6d83850570622", []},
   "atelier_sagents": {:git, "https://github.com/rlchandler/atelier_sagents.git", "ff8a8950610a167e41fc5763e762fa9e5bc18253", []},
   "atelier_spec": {:git, "https://github.com/rlchandler/atelier_spec.git", "01a5a0b51f3a7202a38167d6ffe1a4b29368ef2e", []},
