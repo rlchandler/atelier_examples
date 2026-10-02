@@ -1,4 +1,4 @@
-defmodule HelloAgent.Stories do
+defmodule StoryDriver.Stories do
   @moduledoc """
   The host's own record of each story request: the topic, the run it became,
   who approved it, and where it got to.

@@ -1,7 +1,7 @@
-defmodule HelloAgentWeb.StoryDriverLiveTest do
+defmodule StoryDriverWeb.StoryLiveTest do
   @moduledoc """
-  The driven page behaves exactly as the hand-driven one: to the gate, and
-  past it once approved.
+  The page drives the composition to its gate through the driver, and past it
+  once approved.
   """
 
   use ExUnit.Case, async: false
@@ -10,11 +10,11 @@ defmodule HelloAgentWeb.StoryDriverLiveTest do
   import Phoenix.ConnTest
   import Phoenix.LiveViewTest
 
-  @endpoint HelloAgentWeb.Endpoint
+  @endpoint StoryDriverWeb.Endpoint
 
   setup do
-    :ok = Ecto.Adapters.SQL.Sandbox.checkout(HelloAgent.Repo)
-    Ecto.Adapters.SQL.Sandbox.mode(HelloAgent.Repo, {:shared, self()})
+    :ok = Ecto.Adapters.SQL.Sandbox.checkout(StoryDriver.Repo)
+    Ecto.Adapters.SQL.Sandbox.mode(StoryDriver.Repo, {:shared, self()})
 
     install_stub_runtime(
       content: fn
@@ -27,7 +27,7 @@ defmodule HelloAgentWeb.StoryDriverLiveTest do
   end
 
   test "outlines, parks at the gate, and writes once approved", %{conn: conn} do
-    {:ok, view, html} = live(conn, "/story-driver")
+    {:ok, view, html} = live(conn, "/story")
     assert html =~ "Write a story"
 
     view |> form("form", topic: "a cat") |> render_submit()
@@ -46,7 +46,7 @@ defmodule HelloAgentWeb.StoryDriverLiveTest do
   end
 
   test "ignores an empty topic", %{conn: conn} do
-    {:ok, view, _html} = live(conn, "/story-driver")
+    {:ok, view, _html} = live(conn, "/story")
 
     refute view |> form("form", topic: " ") |> render_submit() =~ "Outlining"
   end

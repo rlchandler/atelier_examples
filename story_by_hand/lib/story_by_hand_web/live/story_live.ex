@@ -1,4 +1,4 @@
-defmodule HelloAgentWeb.StoryLive do
+defmodule StoryByHandWeb.StoryLive do
   @moduledoc """
   Run the `story` composition from the browser.
 
@@ -7,14 +7,14 @@ defmodule HelloAgentWeb.StoryLive do
   and the finished run links to the builder's traces, which show every node
   with what it was handed and what it answered.
 
-  Deliberately a separate page from `/greet`: that one runs a single agent
-  through the framework directly, and this one runs a composition through the
-  library's engine. They are two different things a host does.
+  The loop is this app's own, in `StoryByHand.Story`. The `story_driver`
+  example runs the same composition with the loop handed to
+  `Atelier.Engine.Driver`.
   """
 
   use Phoenix.LiveView
 
-  alias HelloAgent.Story
+  alias StoryByHand.Story
 
   @impl true
   def mount(_params, session, socket) do
@@ -101,7 +101,7 @@ defmodule HelloAgentWeb.StoryLive do
     ~H"""
     <main>
       <nav class="meta">
-        <a href="/greet">Greeting</a> · <b>Story</b> · <a href="/story-driver">Story, driven</a> · <a href="/atelier">Builder</a>
+        <b>Story</b> · <a href="/atelier">Builder</a>
       </nav>
       <h1>story</h1>
       <p class="meta">

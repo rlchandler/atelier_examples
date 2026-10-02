@@ -30,12 +30,8 @@ defmodule HelloAgentWeb.Router do
 
     get("/", HelloAgentWeb.HomeController, :index)
 
-    # Three pages: talk to an agent, and run a composition two ways. Separate
-    # on purpose — they are different things a host does with the library.
     live_session :pages, root_layout: {HelloAgentWeb.Layouts, :root} do
       live("/greet", HelloAgentWeb.GreetLive, :index)
-      live("/story", HelloAgentWeb.StoryLive, :index)
-      live("/story-driver", HelloAgentWeb.StoryDriverLive, :index)
     end
 
     atelier("/atelier")

@@ -11,8 +11,6 @@ defmodule HelloAgent.Application do
       HelloAgent.Repo,
       {Phoenix.PubSub, name: HelloAgent.PubSub},
       Atelier,
-      # The host's own record of story requests, which the driver reads.
-      HelloAgent.Stories,
       HelloAgentWeb.Endpoint
     ]
 

@@ -1,4 +1,4 @@
-defmodule HelloAgent.Story do
+defmodule StoryByHand.Story do
   @moduledoc """
   The `story` composition: an outline, then — once somebody approves it — a
   story.
@@ -11,8 +11,8 @@ defmodule HelloAgent.Story do
   composition run, not here.
 
   A production host with a job queue would implement `Atelier.Engine.Driver`
-  instead and get the loop for free — `HelloAgent.StoryDriver` is that. This is
-  the loop written out, so it can be read.
+  instead and get the loop for free — the `story_driver` example beside this
+  one is that. This is the loop written out, so it can be read.
   """
 
   alias Atelier.Actor

@@ -1,17 +1,22 @@
 # atelier_examples
 
-Example hosts for [Atelier](https://github.com/rlchandler/atelier). Each one
-is a complete app with its own `mix.exs` and database.
+Example hosts for [Atelier](https://github.com/rlchandler/atelier). Each
+directory is its own Elixir project — its own `mix.exs`, dependencies,
+database and port — showing one kind of thing a host does.
 
-| Example | What it shows |
-|---|---|
-| [`hello_agent`](hello_agent) | the smallest host: one agent, one tool, one composition run by hand and by `Atelier.Engine.Driver`, and the builder mounted at `/atelier` |
+| Example | What it shows | Port |
+|---|---|---|
+| [`hello_agent`](hello_agent) | the smallest host: one agent, one tool, run through the framework, and the builder mounted at `/atelier` | 4401 |
+| [`story_by_hand`](story_by_hand) | a two-agent composition with an approval gate, driven by the host's own loop | 4411 |
+| [`story_driver`](story_driver) | the same composition, with the loop handed to `Atelier.Engine.Driver` | 4421 |
 
-The Atelier packages come in as git dependencies by default. To run an example
-against the checkouts beside this repository instead, set `ATELIER_DEPS=path`:
+Start with `hello_agent`. The two story examples are a pair: same composition,
+same page, and the difference between them is who owns the loop.
 
 ```bash
-git clone https://github.com/rlchandler/atelier_examples
-cd atelier_examples/hello_agent
+cd hello_agent      # or story_by_hand, story_driver
 mix setup && mix test
 ```
+
+The Atelier packages come in as git dependencies by default. To run an example
+against the checkouts beside this repository instead, set `ATELIER_DEPS=path`.

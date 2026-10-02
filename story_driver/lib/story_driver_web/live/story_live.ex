@@ -1,17 +1,17 @@
-defmodule HelloAgentWeb.StoryDriverLive do
+defmodule StoryDriverWeb.StoryLive do
   @moduledoc """
-  The same page as `/story`, driven through `Atelier.Engine.Driver`.
+  Run the `story` composition from the browser, through `Atelier.Engine.Driver`.
 
-  Side by side with `HelloAgentWeb.StoryLive` on purpose. That page calls the
-  library's advance-and-approve functions itself and pattern-matches each
-  outcome; this one hands the request to the driver and reads where the run got
-  to off the request afterwards. Same composition, same agents, same gate — the
+  The `story_by_hand` example has the same page calling the library's
+  advance-and-approve functions itself and pattern-matching each outcome; this
+  one hands the request to the driver and reads where the run got to off the
+  request afterwards. Same composition, same agents, same gate — the
   difference is who owns the loop.
   """
 
   use Phoenix.LiveView
 
-  alias HelloAgent.{Stories, Story, StoryDriver}
+  alias StoryDriver.{Stories, Story}
 
   @impl true
   def mount(_params, _session, socket) do
@@ -54,7 +54,7 @@ defmodule HelloAgentWeb.StoryDriverLive do
   defp drive(socket, request),
     do:
       start_async(socket, :drive, fn ->
-        Atelier.Engine.Driver.drive(StoryDriver, request)
+        Atelier.Engine.Driver.drive(Story, request)
       end)
 
   @impl true
@@ -80,13 +80,13 @@ defmodule HelloAgentWeb.StoryDriverLive do
     ~H"""
     <main>
       <nav class="meta">
-        <a href="/greet">Greeting</a> · <a href="/story">Story</a> · <b>Story, driven</b> · <a href="/atelier">Builder</a>
+        <b>Story, driven</b> · <a href="/atelier">Builder</a>
       </nav>
       <h1>story, driven</h1>
       <p class="meta">
-        The same two-node composition as <a href="/story">/story</a>, run through
-        <code>Atelier.Engine.Driver</code>: the loop is the library's, and the host answers
-        only whether the outline was approved.
+        A two-node composition — <code>Outline</code>, then <code>Write</code> once you
+        approve the outline — run through <code>Atelier.Engine.Driver</code>: the loop is
+        the library's, and the host answers only whether the outline was approved.
       </p>
 
       <form phx-submit="start">

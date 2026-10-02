@@ -1,9 +1,10 @@
-defmodule HelloAgent.StoryDriver do
+defmodule StoryDriver.Story do
   @moduledoc """
   The `story` composition, driven by `Atelier.Engine.Driver`.
 
-  This is `HelloAgent.Story` with the loop taken out. That module advances the
-  composition itself and hands each outcome back to its caller; this one
+  This is the `story_by_hand` example's `StoryByHand.Story` with the loop taken
+  out. That module advances the composition itself and hands each outcome back
+  to its caller; this one
   implements the driver's callbacks and lets `drive/2` do the advancing, the
   parking at the gate, and the approving. What is left is only the decisions a
   host has to make: which run a request is, whether somebody approved it, and
@@ -11,22 +12,23 @@ defmodule HelloAgent.StoryDriver do
 
   `drive/2` runs until the composition stops. Called on a new request it opens
   the run and advances to the gate; called again after
-  `HelloAgent.Stories.approve/2` it sees the approval, approves the node, and
+  `StoryDriver.Stories.approve/2` it sees the approval, approves the node, and
   advances to the end. Same function both times — which is what lets a job
   queue call it on every attempt without knowing where the run got to.
   """
 
   use Atelier.Engine.Driver
 
-  alias HelloAgent.Stories
+  alias StoryDriver.Stories
 
   @composition_key "story"
 
-  @doc "The key the composition is adopted under. The same one `HelloAgent.Story` drives."
+  @doc "The key the composition is adopted under."
   def composition_key, do: @composition_key
 
   # The run this request is executing as: the one it already has, or a new one,
-  # opened the same way HelloAgent.Story opens it.
+  # opened for real: `:integration` so each node's agent runs, and `trusted`
+  # because this is the host's own run rather than somebody at the builder.
   @impl true
   def composition_run(%{run_id: run_id}) when is_binary(run_id) do
     case Atelier.run(run_id) do
@@ -77,6 +79,37 @@ defmodule HelloAgent.StoryDriver do
     message = "#{node["label"] || "composition"}: #{inspect(reason)}"
     Stories.update(id, status: :failed, error: message)
     :stop
+  end
+
+  @doc """
+  The nodes a run has completed so far: label and what the node wrote.
+
+  The run records completions by node id, because the id is the identity and
+  the label is not. Reading them back means going through the version's
+  topology — which is also where the order comes from, since a set of
+  completions has none.
+  """
+  @spec nodes(Atelier.Schema.Run.t()) :: [%{name: String.t(), output: String.t()}]
+  def nodes(run) do
+    completed = run.execution["completed"] || %{}
+    state = run.execution["state"] || %{}
+
+    @composition_key
+    |> Atelier.composition_version()
+    |> topology_nodes()
+    |> Enum.filter(&Map.has_key?(completed, &1["id"]))
+    |> Enum.map(fn node ->
+      %{name: node["label"], output: written(node, state)}
+    end)
+  end
+
+  defp topology_nodes(nil), do: []
+  defp topology_nodes(version), do: version.topology["nodes"] || []
+
+  defp written(node, state) do
+    node["writes"]
+    |> List.wrap()
+    |> Enum.map_join("\n\n", &to_string(Map.get(state, &1, "")))
   end
 
   defp version do

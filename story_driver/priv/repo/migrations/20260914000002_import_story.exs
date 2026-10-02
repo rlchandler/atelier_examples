@@ -1,4 +1,4 @@
-defmodule HelloAgent.Repo.Migrations.ImportStory do
+defmodule StoryDriver.Repo.Migrations.ImportStory do
   @moduledoc """
   A two-node composition and the agents it runs, imported once.
 

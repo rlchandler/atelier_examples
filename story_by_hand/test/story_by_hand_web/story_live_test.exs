@@ -1,4 +1,4 @@
-defmodule HelloAgentWeb.StoryLiveTest do
+defmodule StoryByHandWeb.StoryLiveTest do
   @moduledoc """
   The page drives the composition to its gate, and past it once approved.
 
@@ -13,11 +13,11 @@ defmodule HelloAgentWeb.StoryLiveTest do
   import Phoenix.ConnTest
   import Phoenix.LiveViewTest
 
-  @endpoint HelloAgentWeb.Endpoint
+  @endpoint StoryByHandWeb.Endpoint
 
   setup do
-    :ok = Ecto.Adapters.SQL.Sandbox.checkout(HelloAgent.Repo)
-    Ecto.Adapters.SQL.Sandbox.mode(HelloAgent.Repo, {:shared, self()})
+    :ok = Ecto.Adapters.SQL.Sandbox.checkout(StoryByHand.Repo)
+    Ecto.Adapters.SQL.Sandbox.mode(StoryByHand.Repo, {:shared, self()})
 
     install_stub_runtime(
       content: fn
