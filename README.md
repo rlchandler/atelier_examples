@@ -20,5 +20,9 @@ cd hello_agent      # or story_by_hand, story_driver
 mix setup && mix test
 ```
 
+CI runs every example's suite against the packages' matching branches — or
+`main` where a package has none — with warnings as errors and formatting
+checked.
+
 The Atelier packages come in as git dependencies by default. To run an example
 against the checkouts beside this repository instead, set `ATELIER_DEPS=path`.

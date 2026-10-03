@@ -1,0 +1,91 @@
+name: CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+
+# A superseded run on the same branch is a run whose answer nobody wants.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  example:
+    runs-on: ubuntu-latest
+
+    # One job per example: each is its own Mix project, with its own
+    # dependencies and database, and one failing should not hide the others.
+    strategy:
+      fail-fast: false
+      matrix:
+        example: [hello_agent, hello_runner, story_by_hand, story_driver]
+
+    env:
+      MIX_ENV: test
+      # The packages come from the checkouts this job makes, beside this
+      # repository — an example's `sibling/1` reads `../../<package>`.
+      ATELIER_DEPS: path
+      PGHOST: localhost
+      PGUSER: postgres
+      PGPASSWORD: postgres
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: atelier_examples
+
+      - name: Check out the packages
+        env:
+          # The packages are private, and `github.token` can read only this
+          # repository. A fine-grained token, read-only on the Atelier repos.
+          GH_TOKEN: ${{ secrets.ATELIER_READ_TOKEN }}
+          BRANCH: ${{ github.head_ref || github.ref_name }}
+        run: |
+          for repo in atelier_spec atelier_runner atelier atelier_langchain atelier_sagents atelier_web; do
+            git clone --depth 1 --branch "$BRANCH" \
+              "https://x-access-token:$GH_TOKEN@github.com/${{ github.repository_owner }}/$repo.git" \
+              "$repo" 2>/dev/null \
+              || git clone --depth 1 \
+                "https://x-access-token:$GH_TOKEN@github.com/${{ github.repository_owner }}/$repo.git" \
+                "$repo"
+            echo "$repo -> $(git -C "$repo" rev-parse --abbrev-ref HEAD)"
+          done
+
+      - uses: erlef/setup-beam@v1
+        with:
+          version-file: atelier_examples/.tool-versions
+          version-type: strict
+
+      - name: Restore the build
+        uses: actions/cache@v4
+        with:
+          path: |
+            atelier_examples/${{ matrix.example }}/deps
+            atelier_examples/${{ matrix.example }}/_build
+          key: ${{ runner.os }}-${{ matrix.example }}-${{ hashFiles(format('atelier_examples/{0}/mix.lock', matrix.example)) }}
+          restore-keys: ${{ runner.os }}-${{ matrix.example }}-
+
+      - run: mix deps.get
+        working-directory: atelier_examples/${{ matrix.example }}
+
+      - run: mix compile --warnings-as-errors
+        working-directory: atelier_examples/${{ matrix.example }}
+
+      - run: mix format --check-formatted
+        working-directory: atelier_examples/${{ matrix.example }}
+
+      - run: mix test
+        working-directory: atelier_examples/${{ matrix.example }}
