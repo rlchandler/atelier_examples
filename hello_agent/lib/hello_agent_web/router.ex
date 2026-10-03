@@ -1,6 +1,7 @@
 defmodule HelloAgentWeb.Router do
   @moduledoc """
-  The builder, mounted at `/atelier`.
+  The builder, mounted at `/atelier`, and the runner API at
+  `/atelier/api/runner`.
 
   `atelier/2` expands inside this router rather than behind a `forward`, so
   the `:browser` pipeline applies and the LiveView socket connects the way it
@@ -35,5 +36,12 @@ defmodule HelloAgentWeb.Router do
     end
 
     atelier("/atelier")
+  end
+
+  # The runner API, for `hello_runner` beside this app — the same agent run
+  # from a process with no database. Outside the browser pipeline: a runner has
+  # no session and no CSRF token, and authenticates with its own key.
+  scope "/" do
+    atelier_runner_api("/atelier/api/runner")
   end
 end

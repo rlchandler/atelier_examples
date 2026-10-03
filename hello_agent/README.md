@@ -8,12 +8,12 @@ exactly what a host has to write, which is:
 |---|---|
 | `config/config.exs` | one `config :atelier` block: repo, pubsub, runtime, providers, and the tool list |
 | `lib/hello_agent/application.ex` | `Atelier` in the supervision tree, after the repo and pubsub |
-| `priv/repo/migrations/*_add_atelier.exs` | `Atelier.migrate/1` |
+| `priv/repo/migrations/*_add_atelier.exs`, `*_atelier_v25.exs` | `Atelier.migrate/1`, once per schema version |
 | `priv/repo/migrations/*_import_hello.exs` | the agent and its tool's contract, as literals |
 | `lib/hello_agent/tools/clock.ex` | the tool's code — the only behaviour a host implements |
 | `lib/hello_agent.ex` | build the agent by key, run it through the framework |
 | `lib/hello_agent_web/live/greet_live.ex` | the page that runs it: a name in, a greeting out, a link to the trace |
-| `lib/hello_agent_web/router.ex` | `use Atelier.Router` and one `atelier "/atelier"` line |
+| `lib/hello_agent_web/router.ex` | `use Atelier.Router`, one `atelier "/atelier"` line, and `atelier_runner_api` for `hello_runner` |
 | `lib/hello_agent_web/plugs/actor.ex` | who is at the keyboard, as an `Atelier.Actor` — authentication is the host's |
 | `lib/hello_agent_web/endpoint.ex` | an ordinary Phoenix endpoint; nothing in it is for the library |
 | `assets/js/app.js` | the LiveView client the builder's pages load |

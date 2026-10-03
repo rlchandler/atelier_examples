@@ -45,6 +45,9 @@ config :atelier,
   tools: [HelloAgent.Tools.Clock],
   # Where the builder's layout finds the client bundle, resolved through the
   # endpoint so a digested path works in production.
+  # Who may call the runner API (`hello_runner` uses this one). A real host
+  # reads its keys from the environment — see config/runtime.exs.
+  runner_keys: [hello_runner: "hello-runner-dev-key-0123456789"],
   endpoint: HelloAgentWeb.Endpoint,
   live_socket_js: "/assets/js/app.js"
 
