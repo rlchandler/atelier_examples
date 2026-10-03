@@ -1,6 +1,11 @@
 import Config
 
 if config_env() == :prod do
+  # In production the runner keys come from the environment, named so a run
+  # says which pool of runners recorded it.
+  config :atelier,
+    runner_keys: [hello_runner: System.get_env("ATELIER_RUNNER_KEY")]
+
   config :hello_agent, HelloAgentWeb.Endpoint,
     server: true,
     http: [port: String.to_integer(System.get_env("PORT") || "4401")],
