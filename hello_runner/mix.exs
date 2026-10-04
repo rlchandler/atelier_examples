@@ -26,6 +26,9 @@ defmodule HelloRunner.MixProject do
     [
       sibling(:atelier_runner),
       sibling(:atelier_sagents),
+      # The channel client a runner streams over. Optional in atelier_runner, so
+      # a runner that streams says so by installing it.
+      {:slipstream, "~> 1.2"},
       # Its suite answers as the runner API would, without a server.
       {:plug, "~> 1.15", only: :test}
     ]

@@ -12,6 +12,23 @@ defmodule HelloAgentWeb.GreetLiveTest do
   @endpoint HelloAgentWeb.Endpoint
 
   defmodule StubGreeter do
+    # Streams the greeting a word at a time, then waits to be let go — so a
+    # test can see the page mid-run.
+    def greet("Ada", conversation_id) do
+      send(Application.get_env(:hello_agent, :greet_test_pid), {:greeting, self()})
+      Atelier.Stream.emit(conversation_id, :delta, %{"text" => "Hello "})
+      Atelier.Stream.emit(conversation_id, :delta, %{"text" => "Ada"})
+
+      receive do
+        :go -> :ok
+      after
+        5_000 -> :ok
+      end
+
+      Atelier.Stream.done(conversation_id)
+      {:ok, "Hello Ada!"}
+    end
+
     def greet("Grace", _conversation_id), do: {:ok, "Hello Grace! It is noon."}
     def greet(_name, _conversation_id), do: {:error, :provider_down}
   end
@@ -31,6 +48,20 @@ defmodule HelloAgentWeb.GreetLiveTest do
     view |> form("form", name: "Grace") |> render_submit()
 
     assert render_async(view) =~ "Hello Grace! It is noon."
+  end
+
+  test "shows the greeting as it is written", %{conn: conn} do
+    Application.put_env(:hello_agent, :greet_test_pid, self())
+    on_exit(fn -> Application.delete_env(:hello_agent, :greet_test_pid) end)
+
+    {:ok, view, _html} = live(conn, "/greet")
+    view |> form("form", name: "Ada") |> render_submit()
+
+    assert_receive {:greeting, greeter}, 2_000
+    assert render(view) =~ "Hello Ada"
+
+    send(greeter, :go)
+    assert render_async(view) =~ "Hello Ada!"
   end
 
   test "shows a failure rather than hiding it", %{conn: conn} do

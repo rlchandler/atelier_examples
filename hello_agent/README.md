@@ -12,10 +12,11 @@ exactly what a host has to write, which is:
 | `priv/repo/migrations/*_import_hello.exs` | the agent and its tool's contract, as literals |
 | `lib/hello_agent/tools/clock.ex` | the tool's code — the only behaviour a host implements |
 | `lib/hello_agent.ex` | build the agent by key, run it through the framework |
-| `lib/hello_agent_web/live/greet_live.ex` | the page that runs it: a name in, a greeting out, a link to the trace |
+| `lib/hello_agent_web/live/greet_live.ex` | the page that runs it: a name in, the greeting streamed as it is written, a link to the trace |
 | `lib/hello_agent_web/router.ex` | `use Atelier.Router`, one `atelier "/atelier"` line, and `atelier_runner_api` for `hello_runner` |
 | `lib/hello_agent_web/plugs/actor.ex` | who is at the keyboard, as an `Atelier.Actor` — authentication is the host's |
-| `lib/hello_agent_web/endpoint.ex` | an ordinary Phoenix endpoint; nothing in it is for the library |
+| `lib/hello_agent_web/endpoint.ex` | an ordinary Phoenix endpoint, plus the runner socket `hello_runner` streams over |
+| `lib/hello_agent_web/live/watch_live.ex` | `/watch/:stream`: any stream as it arrives, from this app's runs or a runner's |
 | `assets/js/app.js` | the LiveView client the builder's pages load |
 
 Everything else — resolving the live version, filling `{{name}}`, binding

@@ -58,6 +58,15 @@ defmodule HelloRunnerTest do
     assert_received {:asked, "/atelier/api/runner/v1/tools/contracts"}
   end
 
+  test "asked to stream, the agent carries the middleware that streams it" do
+    assert {:ok, agent} = HelloRunner.build("Ada", "conv-2", stream: "greet-ada")
+
+    assert Enum.any?(
+             agent.middleware,
+             &match?(%{module: Atelier.Runtime.Sagents.Streaming}, &1)
+           )
+  end
+
   test "the tool it binds is this project's code" do
     assert Atelier.Tools.Implementations.implementation("clock") == HelloRunner.Tools.Clock
   end
