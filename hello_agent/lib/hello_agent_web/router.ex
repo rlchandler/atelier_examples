@@ -33,6 +33,7 @@ defmodule HelloAgentWeb.Router do
 
     live_session :pages, root_layout: {HelloAgentWeb.Layouts, :root} do
       live("/greet", HelloAgentWeb.GreetLive, :index)
+      live("/watch/:stream", HelloAgentWeb.WatchLive, :index)
     end
 
     atelier("/atelier")

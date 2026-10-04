@@ -6,7 +6,9 @@ defmodule HelloAgentWeb.GreetLive do
   live definition, run through the framework — greets it. The run happens in a
   task so the page stays responsive, and when it finishes the reply appears
   with a link to the trace the run left, which is where the builder shows
-  what the model was sent and what it did.
+  what the model was sent and what it did. While it runs, the page listens to
+  the run's stream (`Atelier.Stream`) and shows the greeting as it is written.
+
   """
 
   use Phoenix.LiveView
@@ -20,7 +22,8 @@ defmodule HelloAgentWeb.GreetLive do
        reply: nil,
        error: nil,
        trace_id: nil,
-       busy: false
+       busy: false,
+       streamed: ""
      )}
   end
 
@@ -32,17 +35,34 @@ defmodule HelloAgentWeb.GreetLive do
       {:noreply, socket}
     else
       conversation_id = "greet-#{System.unique_integer([:positive])}"
+      # The stream is named after the conversation; listen before the run starts.
+      Atelier.Stream.subscribe(conversation_id)
 
       {:noreply,
        socket
-       |> assign(name: name, busy: true, reply: nil, error: nil, trace_id: nil)
+       |> assign(name: name, busy: true, reply: nil, error: nil, trace_id: nil, streamed: "")
        |> start_async(:greet, fn -> {greeter().greet(name, conversation_id), conversation_id} end)}
     end
   end
 
   @impl true
+  def handle_info(
+        {:atelier_stream, _stream, %Atelier.Stream.Event{type: :delta} = event},
+        socket
+      ),
+      do: {:noreply, assign(socket, streamed: socket.assigns.streamed <> event.data["text"])}
+
+  def handle_info({:atelier_stream, stream, %Atelier.Stream.Event{type: type}}, socket)
+      when type in [:done, :error] do
+    Atelier.Stream.unsubscribe(stream)
+    {:noreply, socket}
+  end
+
+  def handle_info(_message, socket), do: {:noreply, socket}
+
+  @impl true
   def handle_async(:greet, {:ok, {result, conversation_id}}, socket) do
-    socket = assign(socket, busy: false, trace_id: trace_id(conversation_id))
+    socket = assign(socket, busy: false, streamed: "", trace_id: trace_id(conversation_id))
 
     case result do
       {:ok, reply} -> {:noreply, assign(socket, reply: reply)}
@@ -86,6 +106,7 @@ defmodule HelloAgentWeb.GreetLive do
         <button type="submit" disabled={@busy}>{if @busy, do: "Greeting…", else: "Greet me"}</button>
       </form>
 
+      <div :if={@busy and @streamed != ""} class="reply text streaming">{@streamed}</div>
       <div :if={@reply} class="reply text">{@reply}</div>
       <div :if={@error} class="reply error">{@error}</div>
 

@@ -19,6 +19,13 @@ defmodule HelloAgentWeb.Endpoint do
     longpoll: [connect_info: [session: @session_options]]
   )
 
+  # For `hello_runner`: a runner streams what its agents do over this socket,
+  # with the same runner key it calls the runner API with.
+  socket("/atelier/runner_socket", Atelier.Web.RunnerSocket,
+    websocket: [connect_info: [:x_headers]],
+    longpoll: false
+  )
+
   plug(Plug.Static, at: "/", from: :hello_agent, gzip: false, only: ~w(assets))
 
   plug(Plug.RequestId)

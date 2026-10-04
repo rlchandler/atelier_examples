@@ -39,7 +39,10 @@ defmodule HelloAgent do
       kind: "greeting",
       # The framework fits every agent with a default kit — a todo list, a
       # virtual filesystem, a subagent runner. A greeter needs none of it.
-      replace_default_middleware: true
+      replace_default_middleware: true,
+      # Streamed under the conversation's id, so a page can show the greeting
+      # as it is written (`Atelier.Stream.subscribe/1`).
+      stream: conversation_id
     )
   end
 
@@ -52,11 +55,21 @@ defmodule HelloAgent do
   """
   @spec greet(String.t(), String.t()) :: {:ok, String.t()} | {:error, term()}
   def greet(name, conversation_id \\ "hello-#{System.unique_integer([:positive])}") do
-    with {:ok, agent} <- build(name, conversation_id),
-         state = State.new!(%{messages: [Message.new_user!("Hi!")]}),
-         {:ok, final} <- execute(agent, state) do
-      {:ok, final |> last_assistant_text()}
+    result =
+      with {:ok, agent} <- build(name, conversation_id),
+           state = State.new!(%{messages: [Message.new_user!("Hi!")]}),
+           {:ok, final} <- execute(agent, state) do
+        {:ok, final |> last_assistant_text()}
+      end
+
+    # The host ran this agent, so only the host knows it is over: close the
+    # stream, so a listener stops waiting.
+    case result do
+      {:ok, _} -> Atelier.Stream.done(conversation_id)
+      {:error, reason} -> Atelier.Stream.error(conversation_id, inspect(reason))
     end
+
+    result
   end
 
   # `collect_callbacks/1` is what lets the middleware — including the trace

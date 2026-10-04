@@ -38,6 +38,11 @@ GROK_API_KEY=... \
   mix hello_runner Ada
 ```
 
+**Watch it stream.** `mix hello_runner Ada --stream greet-ada` sends what the
+agent does over hello_agent's runner socket (`slipstream` is in `mix.exs`, and
+`stream_socket:` in `config/config.exs`); open
+http://localhost:4401/watch/greet-ada to see it arrive.
+
 `Atelier.Store.HTTP` refuses to send its key over plain HTTP to a public host;
 Fly's private addresses (`*.internal`, `*.flycast`) and localhost are fine. See
 `docs/remote-runner.md` in the `atelier` repository for running on Fly.

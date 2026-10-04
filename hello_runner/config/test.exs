@@ -9,6 +9,7 @@ config :atelier_runner,
      key: "test-key",
      retries: 0,
      req_options: [plug: {Req.Test, HelloRunner.FakeHost}]},
-  capture: false
+  capture: false,
+  stream_socket: nil
 
 config :logger, level: :error

@@ -24,6 +24,9 @@ config :atelier_runner,
   ],
   # Every greeting is traced, and the trace lands in hello_agent's database —
   # open it in the builder there.
-  capture: true
+  capture: true,
+  # What the agent does as it does it goes over hello_agent's runner socket,
+  # and hello_agent's /watch/<stream> page shows it.
+  stream_socket: "ws://localhost:4401/atelier/runner_socket/websocket"
 
 import_config "#{config_env()}.exs"
