@@ -29,19 +29,49 @@ mix test                              # no host, no key: the API is stubbed
 GROK_API_KEY=... mix hello_runner Ada # against the running host
 ```
 
-The key in `config/config.exs` is hello_agent's dev key. In a sandbox:
+The runner reads its own provider key, not hello_agent's. Set `GROK_API_KEY`,
+or put it in a gitignored `config/dev_local.exs` — under `:atelier_runner`,
+since there is no `:atelier` here:
+
+```elixir
+import Config
+config :atelier_runner, providers: [grok: [api_key: "xai-..."]]
+```
+
+## Watch it run
+
+With hello_agent running on 4401, two windows show the whole arrangement:
+
+1. Open http://localhost:4401/watch/greet-ada. It waits for the stream.
+2. Here, run the agent and name the stream:
+
+   ```bash
+   mix hello_runner Ada --stream greet-ada
+   ```
+
+What the agent does arrives on the watch page as it does it, over
+hello_agent's runner socket (`slipstream` is in `mix.exs`, and
+`stream_socket:` in `config/config.exs`), and the greeting prints here. Then
+open the builder at http://localhost:4401/atelier: the `hello` agent's trace
+is there, in a database this project never touched.
+
+To show who decides what the agent is, edit the agent's prompt in the builder,
+publish it, and run again with a new stream name. The runner picks up the new
+live version; nothing here is redeployed.
+
+## In a sandbox
+
+The key in `config/config.exs` is hello_agent's dev key. In a sandbox, the
+host's address, the key it gave this pool of runners, and its socket come from
+the environment:
 
 ```bash
 ATELIER_RUNNER_URL=http://hello-agent.internal:4401/atelier/api/runner \
 ATELIER_RUNNER_KEY=... \
+ATELIER_RUNNER_SOCKET=ws://hello-agent.internal:4401/atelier/runner_socket/websocket \
 GROK_API_KEY=... \
   mix hello_runner Ada
 ```
-
-**Watch it stream.** `mix hello_runner Ada --stream greet-ada` sends what the
-agent does over hello_agent's runner socket (`slipstream` is in `mix.exs`, and
-`stream_socket:` in `config/config.exs`); open
-http://localhost:4401/watch/greet-ada to see it arrive.
 
 `Atelier.Store.HTTP` refuses to send its key over plain HTTP to a public host;
 Fly's private addresses (`*.internal`, `*.flycast`) and localhost are fine. See

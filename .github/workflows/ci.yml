@@ -20,9 +20,17 @@ jobs:
       fail-fast: false
       matrix:
         example: [hello_agent, hello_runner, story_by_hand, story_driver]
+        db: [postgres]
+        # hello_agent's opt-in SQLite mode, the way a host on SQLite runs it.
+        include:
+          - example: hello_agent
+            db: sqlite
+
+    name: ${{ matrix.example }} (${{ matrix.db }})
 
     env:
       MIX_ENV: test
+      ATELIER_DB: ${{ matrix.db }}
       # The packages come from the checkouts this job makes, beside this
       # repository — an example's `sibling/1` reads `../../<package>`.
       ATELIER_DEPS: path
@@ -75,8 +83,8 @@ jobs:
           path: |
             atelier_examples/${{ matrix.example }}/deps
             atelier_examples/${{ matrix.example }}/_build
-          key: ${{ runner.os }}-${{ matrix.example }}-${{ hashFiles(format('atelier_examples/{0}/mix.lock', matrix.example)) }}
-          restore-keys: ${{ runner.os }}-${{ matrix.example }}-
+          key: ${{ runner.os }}-${{ matrix.example }}-${{ matrix.db }}-${{ hashFiles(format('atelier_examples/{0}/mix.lock', matrix.example)) }}
+          restore-keys: ${{ runner.os }}-${{ matrix.example }}-${{ matrix.db }}-
 
       - run: mix deps.get
         working-directory: atelier_examples/${{ matrix.example }}

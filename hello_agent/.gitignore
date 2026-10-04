@@ -6,3 +6,4 @@ erl_crash.dump
 *.ez
 /priv/static/assets/
 /config/*_local.exs
+/priv/*.db*
