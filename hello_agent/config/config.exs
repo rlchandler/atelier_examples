@@ -52,3 +52,7 @@ config :atelier,
   live_socket_js: "/assets/js/app.js"
 
 import_config "#{config_env()}.exs"
+
+# `ATELIER_DB=sqlite`: the same app on a SQLite file, configured the way a host
+# on SQLite configures its Repo.
+if System.get_env("ATELIER_DB") == "sqlite", do: import_config("sqlite.exs")

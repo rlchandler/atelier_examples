@@ -25,7 +25,8 @@ defmodule StoryByHand.MixProject do
   # that wanted only the first would take only the first.
   #
   # `atelier_spec`, `sagents` and `langchain` arrive with the packages that need
-  # them, so this list does not name them.
+  # them, so this list does not name them — except `langchain`, overridden
+  # below while a fix waits upstream.
   defp deps do
     [
       # Sibling repositories, named the way the packages name each other — see
@@ -34,6 +35,11 @@ defmodule StoryByHand.MixProject do
       sibling(:atelier),
       sibling(:atelier_web),
       sibling(:atelier_sagents),
+      # LangChain 0.14.4 drops streamed answer text from reasoning models that
+      # leave `reasoning_content` off answer chunks, or send it beside the
+      # first of them — both of which Grok does. A fork carries the fixes until
+      # a release does (brainlid/langchain#651, and one more commit on top).
+      {:langchain, github: "rlchandler/langchain", branch: "atelier-patches", override: true},
       {:ecto_sql, "~> 3.10"},
       {:postgrex, ">= 0.0.0"},
       {:phoenix_pubsub, "~> 2.1"},

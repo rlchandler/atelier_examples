@@ -6,6 +6,9 @@ defmodule HelloAgent.MixProject do
       app: :hello_agent,
       version: "0.1.0",
       elixir: "~> 1.15",
+      # Each database its own build: the Repo's adapter is chosen at compile time.
+      build_path:
+        if(System.get_env("ATELIER_DB") == "sqlite", do: "_build/sqlite", else: "_build"),
       start_permanent: Mix.env() == :prod,
       elixirc_options: [warnings_as_errors: true],
       deps: deps(),
@@ -34,8 +37,15 @@ defmodule HelloAgent.MixProject do
       sibling(:atelier),
       sibling(:atelier_web),
       sibling(:atelier_sagents),
+      # LangChain 0.14.4 drops streamed answer text from reasoning models that
+      # leave `reasoning_content` off answer chunks, or send it beside the
+      # first of them — both of which Grok does. A fork carries the fixes until
+      # a release does (brainlid/langchain#651, and one more commit on top).
+      {:langchain, github: "rlchandler/langchain", branch: "atelier-patches", override: true},
       {:ecto_sql, "~> 3.10"},
       {:postgrex, ">= 0.0.0"},
+      # For `ATELIER_DB=sqlite`. A host on SQLite takes this instead of postgrex.
+      {:ecto_sqlite3, "~> 0.25"},
       {:phoenix_pubsub, "~> 2.1"},
       # The web layer. The builder's screens are LiveViews mounted in this
       # app's router, served by this app's endpoint, driven by this app's

@@ -22,6 +22,21 @@ exactly what a host has to write, which is:
 Everything else — resolving the live version, filling `{{name}}`, binding
 `clock` to its module, capturing a trace — is the library's.
 
+## On SQLite
+
+`ATELIER_DB=sqlite` runs the whole app on a SQLite file in `priv/` instead of
+Postgres, with no database server:
+
+```bash
+ATELIER_DB=sqlite mix setup
+ATELIER_DB=sqlite mix test
+ATELIER_DB=sqlite mix phx.server
+```
+
+`lib/hello_agent/repo.ex` picks the adapter, and `config/sqlite.exs` configures
+it the way atelier's `docs/sqlite.md` says a host on SQLite should. That is all
+the difference there is.
+
 ## Run it
 
 You need Postgres reachable as your local user (or set `PGUSER`, `PGPASSWORD`,
