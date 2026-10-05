@@ -1,7 +1,7 @@
 %{
-  "atelier_langchain": {:git, "https://github.com/rlchandler/atelier_langchain.git", "681305fca50b5ce118b3e47e06c8d0ffc537b621", []},
-  "atelier_runner": {:git, "https://github.com/rlchandler/atelier_runner.git", "410cd520e950fcaacb909b596c3a35a5746e0f67", []},
-  "atelier_sagents": {:git, "https://github.com/rlchandler/atelier_sagents.git", "57388fcaf1a7d62ce61d54b04bb002502c6691cd", []},
+  "atelier_langchain": {:git, "https://github.com/rlchandler/atelier_langchain.git", "71e50d9f51a01d1025cf83e3baf279ffd99bd92b", []},
+  "atelier_runner": {:git, "https://github.com/rlchandler/atelier_runner.git", "6815929d40bdce1e75f7d713d2b67e3a1fb18e86", []},
+  "atelier_sagents": {:git, "https://github.com/rlchandler/atelier_sagents.git", "2106a3ddd2f5ab0f273d56f31a5b2167cb91664b", []},
   "atelier_spec": {:git, "https://github.com/rlchandler/atelier_spec.git", "a7e486ba4c1a2b28e84c966e5fc826c9f05c6cd1", []},
   "decimal": {:hex, :decimal, "3.1.1", "430d87b04011ce6cbd4fd205be758311a81f87d552d40904abd00f015935b1d0", [:mix], [], "hexpm", "c5f25f2ced74a0587d03e6023f595db8e924c9d3922c8c8ffd9edfc4498cf1f6"},
   "dotenvy": {:hex, :dotenvy, "1.2.1", "43b28d17c996d70ac09f6a6dfd2245378b346ed7290c36452b46cdca77cd96bc", [:mix], [], "hexpm", "20cf780119be89a7cae7808543ebc8b7e56f0993b6aa058260fab686afe9073d"},
