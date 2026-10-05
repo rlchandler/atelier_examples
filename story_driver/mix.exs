@@ -35,11 +35,6 @@ defmodule StoryDriver.MixProject do
       sibling(:atelier),
       sibling(:atelier_web),
       sibling(:atelier_sagents),
-      # LangChain 0.14.4 drops streamed answer text from reasoning models that
-      # leave `reasoning_content` off answer chunks, or send it beside the
-      # first of them — both of which Grok does. A fork carries the fixes until
-      # a release does (brainlid/langchain#651, and one more commit on top).
-      {:langchain, github: "rlchandler/langchain", branch: "atelier-patches", override: true},
       {:ecto_sql, "~> 3.10"},
       {:postgrex, ">= 0.0.0"},
       {:phoenix_pubsub, "~> 2.1"},

@@ -26,11 +26,6 @@ defmodule HelloRunner.MixProject do
     [
       sibling(:atelier_runner),
       sibling(:atelier_sagents),
-      # LangChain 0.14.4 drops streamed answer text from reasoning models that
-      # leave `reasoning_content` off answer chunks, or send it beside the
-      # first of them — both of which Grok does. A fork carries the fixes until
-      # a release does (brainlid/langchain#651, and one more commit on top).
-      {:langchain, github: "rlchandler/langchain", branch: "atelier-patches", override: true},
       # The channel client a runner streams over. Optional in atelier_runner, so
       # a runner that streams says so by installing it.
       {:slipstream, "~> 1.2"},
