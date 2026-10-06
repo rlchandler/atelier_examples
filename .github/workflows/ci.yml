@@ -19,7 +19,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        example: [hello_agent, hello_runner, story_by_hand, story_driver]
+        example: [hello_agent, hello_runner, story_by_hand, story_driver, launch_graph]
         db: [postgres]
         # hello_agent's opt-in SQLite mode, the way a host on SQLite runs it.
         include:
