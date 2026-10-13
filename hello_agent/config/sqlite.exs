@@ -7,9 +7,10 @@ import Config
 #                                         refuses to start without it
 #   journal_mode: :wal                    readers do not block the writer
 #   busy_timeout                          a busy writer is waited for, not failed
-#   auto_vacuum (as a custom pragma)      pruned traces free disk space; it must
-#                                         be set before the first table exists,
-#                                         and exqlite's own option comes too late
+#   after_connect                         pruned traces free disk space: a new
+#                                         database gets auto_vacuum, and nothing
+#                                         is written on any other (custom_pragmas
+#                                         writes on every connection)
 config :hello_agent, HelloAgent.Repo,
   database:
     Path.expand(
@@ -19,7 +20,7 @@ config :hello_agent, HelloAgent.Repo,
   journal_mode: :wal,
   busy_timeout: 5_000,
   default_transaction_mode: :immediate,
-  custom_pragmas: [auto_vacuum: "INCREMENTAL"],
+  after_connect: {Atelier, :sqlite_after_connect, []},
   # Postgres-only settings from the environment's own file, unset here.
   hostname: nil,
   username: nil,
