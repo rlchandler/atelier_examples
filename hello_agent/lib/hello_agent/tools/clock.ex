@@ -1,6 +1,6 @@
 defmodule HelloAgent.Tools.Clock do
   @moduledoc """
-  The one tool: what time it is.
+  The one tool: what time it is, in UTC, to the second.
 
   The contract — the name and the schema the model sees — is a row in the
   catalog, imported by `priv/repo/migrations/*_import_hello.exs`. This is the
