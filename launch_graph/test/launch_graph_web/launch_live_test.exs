@@ -12,6 +12,11 @@ defmodule LaunchGraphWeb.LaunchLiveTest do
 
   @endpoint LaunchGraphWeb.Endpoint
 
+  # One `start_async` runs every node up to the gate, with their writes.
+  # `render_async/1` would wait only ExUnit's 100ms receive timeout, which a
+  # slow CI runner overshoots.
+  @async_timeout 5_000
+
   setup do
     :ok = Ecto.Adapters.SQL.Sandbox.checkout(LaunchGraph.Repo)
     Ecto.Adapters.SQL.Sandbox.mode(LaunchGraph.Repo, {:shared, self()})
@@ -34,7 +39,7 @@ defmodule LaunchGraphWeb.LaunchLiveTest do
 
     view |> form("form", request: "an onboarding tour") |> render_submit()
 
-    gated = render_async(view)
+    gated = render_async(view, @async_timeout)
     assert gated =~ "Scope — completed"
     assert gated =~ "Architecture · skipped"
     assert gated =~ "answer from launch:draft"
@@ -43,7 +48,7 @@ defmodule LaunchGraphWeb.LaunchLiveTest do
 
     view |> element("button", "Approve the brief") |> render_click()
 
-    done = render_async(view)
+    done = render_async(view, @async_timeout)
     assert done =~ "The tour is live."
     assert done =~ "/atelier/traces"
   end
